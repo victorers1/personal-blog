@@ -4,6 +4,8 @@ description: "The only way to go swift, is to go well"
 date: 2026-02-23
 ---
 
+import MiniQuiz from '../../src/components/MiniQuiz.astro';
+
 ## Examples
 
 ### Optionals
@@ -37,6 +39,26 @@ if let aBoolValue = optionalBool, let aIntValue = optionalInt, let aStrValue = o
     print("either optionalBool OR optionalInt OR optionalStr are nil")
 }
 ```
+
+<MiniQuiz
+  questions={[
+    {
+      prompt: 'If optionalBool contains false, what does optionalBool ?? true return?',
+      choices: ['false', 'true', 'nil', 'A runtime error'],
+      answer: 0,
+    },
+    {
+      prompt: 'When does the first branch of if let optionalBool, let optionalInt, let optionalStr run?',
+      choices: [
+        'When any one of the optionals contains a value',
+        'When all three optionals contain values',
+        'When all three optionals are nil',
+        'When optionalBool contains true',
+      ],
+      answer: 1,
+    },
+  ]}
+/>
 
 #### `guard let`
 

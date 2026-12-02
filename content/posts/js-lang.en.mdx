@@ -4,6 +4,8 @@ description: 'Lightweight notes about blazingly fast JS'
 date: 2024-02-12
 ---
 
+import EventLoopExample from '../../src/components/EventLoopExample.astro';
+
 ## Intro
 
 Let's begin with basic definitions.
@@ -309,52 +311,84 @@ Observations on `import`:
 
 ## `import` types
 
-TODO Export vs Export default syntaxes
+A module can have several named exports and one default export. Use braces for named imports. You can choose any local name for the default import.
+
+```javascript title="Named and default imports"
+// greetings.js
+export const greeting = 'Hello';
+export default function greet(name) {
+  return `${greeting}, ${name}!`;
+}
+
+// main.js
+import greet, { greeting } from './greetings.js';
+console.log(greeting, greet('Ada'));
+```
 
 ## Data Types
 
-TODO
+The seven primitive types are `string`, `number`, `bigint`, `boolean`, `undefined`, `symbol`, and `null`. Arrays and functions are kinds of objects. JavaScript is dynamically typed, so a variable can hold values of different types over time.
 
 ## Variables
 
-TODO
+Use `const` for a variable you assign once and `let` when you plan to reassign it. You can still change the properties of an object held by a `const` variable. You may see `var` in older code. Inside a function, it belongs to the whole function, even when declared in a block.
 
 ## Arrow Functions
 
-TODO
+An arrow function uses `=>`, as in `const double = (n) => n * 2`. An expression body returns its value automatically. Arrow functions also inherit `this` from the surrounding code.
 
 ## Scopes
 
-TODO
+Scope determines where a name is available. JavaScript has global, module, function, and block scopes. A declaration with `let` or `const` inside an `if` block is available within that block and any scopes nested inside it.
 
-## Stric Mode
+## Strict Mode
 
-TODO
+Strict mode turns some mistakes into errors, such as assigning to an undeclared variable. Put the `'use strict'` directive at the top of a script or function body to enable it. ES modules use strict mode automatically.
 
 ## Asynchronous Programming and Callbacks
 
-TODO
+Asynchronous operations let other code run while work like a timer or a network request is pending. A callback is a function you pass to other code to call at a particular point. For example, `setTimeout` calls your callback after a delay.
 
 ### Promises
 
-TODO
+A promise represents the result of an operation that may finish later. It starts pending and can fulfill with a value or reject with a reason. Use `.then()` to handle the value and `.catch()` to handle a rejection.
 
 ### Async and Await
 
-TODO
+An `async` function always returns a promise. Inside it, `await` pauses the function until a promise settles. Use `try` and `catch` to handle a rejection.
 
 ## Closures
 
-TODO
+A closure lets a function keep access to variables from the scope where it was created. Here, the returned function can still read and update `count` after `makeCounter` finishes.
+
+```javascript title="A counter with a closure"
+function makeCounter() {
+  let count = 0;
+  return () => ++count;
+}
+
+const next = makeCounter();
+next(); // 1
+next(); // 2
+```
 
 ## The Event Loop
 
-TODO
+The browser runs the current script to completion. It then runs pending microtasks, including promise callbacks, before moving on to the next task, such as a timer callback.
+
+```javascript title="JavaScript"
+console.log('Script starts');
+setTimeout(() => console.log('Timer callback'), 0);
+Promise.resolve().then(() => console.log('Promise callback'));
+console.log('Script ends');
+```
+
+<EventLoopExample />
 
 ## Babel
 
-TODO
+Babel transforms JavaScript source code. One common use is rewriting newer syntax so it runs in the browsers your project needs to support. [Babel documentation](https://babeljs.io/docs/)
 
 ## Webpack
 
-TODO
+A webpack build starts with entry files, follows their imports, and packages the modules into bundles. Loaders let it process files such as CSS alongside JavaScript. [webpack concepts](https://webpack.js.org/concepts/)

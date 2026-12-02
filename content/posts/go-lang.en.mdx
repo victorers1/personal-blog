@@ -1,0 +1,342 @@
+---
+title: 'Go Language'
+description: "The only way to GO is to GO"
+date: 2025-04-23
+---
+
+import CodeTrace from '../../src/components/CodeTrace.astro';
+import GoLoopExample from '../../src/components/GoLoopExample.astro';
+
+## Main points
+
+1. Statically and strongly typed
+1. Fast compilation
+1. Built-in concurrency
+1. Pass by value (copy)
+1. Pointers with garbage collection
+
+## Basic concepts
+
+- `main` is the entry point of an executable.
+- A package groups Go source files in the same directory.
+- A module is a collection of packages versioned together.
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Print("Hello world\n")
+}
+```
+
+## Data types
+
+```go
+var myInt8 int8 = -128                         // to 127
+var myInt16 int16 = -32_768                    // to 32_767
+var myInt32 int32 = -2_147_483_648             // to 2_147_483_647
+var myInt64 int64 = -9_223_372_036_854_775_808 // to 9_223_372_036_854_775_807
+var myInt int = 42                            // 32 or 64 bits, depending on the architecture
+
+var myUInt8 uint8 = 0   // to 255
+var myUInt16 uint16 = 0 // to 65_535
+var myUInt32 uint32 = 0 // to 4_294_967_295
+var myUInt64 uint64 = 0 // to 18_446_744_073_709_551_615
+var myUInt uint = 42  // 32 or 64 bits, depending on the architecture
+
+var myFloat32 float32 = -1.18e-38  // maximum magnitude: about 3.40e+38
+var myFloat64 float64 = -2.23e-308 // maximum magnitude: about 1.80e+308
+
+var myString string = "a normal string"
+
+var myBool bool = true
+
+type Task struct {
+    ID int
+    Title string
+    Done bool
+}
+```
+
+## Variables
+
+Use `var` or `const` to declare variables and constants.
+
+A variable without an explicit initial value gets its type's zero value.
+
+- `int`, `int8` – `int64`, `uint` – `uint64`, `uintptr`, `byte`, `rune`: 0
+- `float32`, `float64`: 0.0
+- `complex64`, `complex128`: 0 + 0i
+- `bool`: false
+- `string`: "" (empty string)
+- Pointers (`*T`): `nil`
+- Slices (`[]T`): `nil`
+- Maps (`map[K]V`): `nil`
+- Channels (`chan T`): `nil`
+- Functions (`func(...)`): `nil`
+- Interfaces (`any` / `interface{}`): `nil`
+
+Use `=` to assign a value to an existing variable. Use `:=` to declare and initialize a local variable in one step.
+
+```go
+func main() {
+    var x string // declares a string with zero value ""
+
+    x = 20 // ERROR: cannot use integer as string
+
+    x = "string" // assigns a value to the existing variable
+
+    x := "string2" // ERROR: no new variables on the left side of :=
+
+    y := 20 // declares 'y' of inferred type int
+
+    const pi = 3.14 // declares an untyped floating-point constant
+
+    pi = 42 // ERROR: cannot modify constants
+
+    // grouping variables
+    var (
+        host  = "localhost"
+        port = 8080
+    )
+
+    // grouping constants
+    const (
+        host1 = "localhost"
+        port2 = 5432
+    )
+}
+```
+
+At package scope, use `var` or `const` to declare a name. The Go compiler rejects unused local variables and imports.
+
+## Functions
+
+- Function names that start with an uppercase letter are exported. Names that start with a lowercase letter stay private to the package.
+- Go passes arguments by value (copies them). To modify the original variable, pass a pointer such as `*int`.
+- Go has no default parameter values or function overloading.
+
+Here is the general structure of a function.
+
+```go
+func functionName(param1 type, param2 type) returnType {
+    // body
+    return value
+}
+```
+
+Function signatures can take several forms.
+
+1. Consecutive parameters of the same type can share a type declaration.
+1. The last parameter can be variadic (`...`).
+1. Functions can return multiple values.
+1. Return values can be named or unnamed.
+
+```go
+// separate parameter types, multiple unnamed return values
+func divide(a float64, b float64) (float64, error) {
+    if b == 0 {
+        return 0, errors.New("division by zero")
+    }
+    return a / b, nil
+}
+
+// shared parameter type, multiple named return values
+func swap(a, b int) (first, second int) {
+    first = b
+    second = a
+    return // a naked return uses the current values of first and second
+}
+
+// variadic functions: accepts zero or more arguments of the same type
+func sum(nums ...int) int {
+    total := 0
+    for _, n := range nums {
+        total += n
+    }
+    return total
+}
+```
+
+Call these functions from `main`.
+
+```go
+func main() {
+    result, err := divide(10.0, 5.5)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+
+    var a, b int = swap(1, 2) // both return values are int
+
+    acc := sum(1, 2, 3, 4, 5)
+    fmt.Println(result, a, b, acc)
+}
+```
+
+Anonymous functions have no name. You can define them inline, assign them to variables, or call them immediately.
+
+```go
+func main() {
+    greet := func(name string) {
+        fmt.Println("Hello", name)
+    }
+    greet("Bob")
+}
+```
+
+## Structs
+
+Go has no classes. Use a struct to group fields into a type.
+
+```go
+// structs do not contain methods
+type User struct {
+    First string
+    Last string
+}
+
+func main() {
+    u := User{} // First and Last get their zero value, ""
+    fmt.Println(u)
+}
+```
+
+Methods are functions with receivers. Declare the receiver between `func` and the method name.
+
+```go
+func (u User) FullName() string { return u.First + " " + u.Last }
+//   ^^^^^^^^ receiver: "this function belongs to User"
+```
+
+Go has no constructors. The convention is to use a function named `New` or `NewType` that returns a value or pointer.
+
+```go
+func NewUser(first, last string) User {
+    return User{First: first, Last: last}
+}
+```
+
+## Interfaces
+
+An interface can describe a set of methods. A type with those methods automatically satisfies the interface. Go has no `implements` keyword.
+
+```go
+type Store interface {
+    Create(in taskInput) Task
+    Get(id int) (Task, error)
+    Delete(id int) error
+}
+
+type StoreImp struct {
+    Data []string
+}
+
+func (s StoreImp) Create(in taskInput) Task {/**/}
+func (s StoreImp) Get(id int) (Task, error) {/**/}
+func (s StoreImp) Delete(id int) error {/**/}
+
+// at this point, StoreImp is automatically a Store
+```
+
+## Conditions
+
+Conditions use comparison and logical operators.
+
+- Comparison: `==`, `!=`, `<`, `<=`, `>`, `>=`
+- Logical: `&&` (AND), `||` (OR), `!` (NOT)
+
+```go
+func main() {
+    score := 65
+
+    if score >= 90 {
+        log.Print("Grade A")
+    } else if score >= 80 {
+        log.Print("Grade B")
+    } else {
+        log.Print("Keep practicing")
+    }
+}
+```
+
+An `if` can start with a short variable declaration. The variable is available in the condition and its branches.
+
+```go
+func main() {
+    if err := doWork(); err != nil {
+        log.Print("Something went wrong: ", err)
+    }
+}
+```
+
+## Loops
+
+Go uses `for` for all loops. Use an initializer, condition, and update to count iterations, or keep only the condition for a `while`-style loop. Use `range` to walk through a slice or map.
+
+```go
+for i := 0; i < 3; i++ {
+    fmt.Println(i)
+}
+
+remaining := 3
+for remaining > 0 {
+    remaining--
+}
+
+for i, name := range []string{"Ada", "Lin"} {
+    fmt.Println(i, name)
+}
+```
+
+Use `for {}` for an infinite loop, `break` to exit a loop, and `continue` to skip to the next iteration. [Go `for` statements](https://go.dev/ref/spec#For_statements)
+
+<GoLoopExample />
+
+## Mutex
+
+A `sync.Mutex` lets only one goroutine at a time enter the code guarded by that lock. Call `Lock` before touching shared data and `Unlock` when done. Use `defer` to release the lock when the function returns. [Go `sync.Mutex` documentation](https://pkg.go.dev/sync#Mutex)
+
+```go
+type Counter struct {
+    mu    sync.Mutex
+    value int
+}
+
+func (c *Counter) Increment() {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    c.value++
+}
+```
+
+The pointer receiver keeps callers on the same mutex. Guard concurrent reads with the same lock. Two goroutines updating the counter without a lock can overwrite each other's updates.
+
+<CodeTrace
+  title="Two goroutines, one counter"
+  scenarioLabel="Synchronization"
+  columns={['Goroutine A', 'Goroutine B', 'Counter']}
+  scenarios={[
+    {
+      label: 'With a mutex',
+      steps: [
+        ['A locks the counter and reads 0.', 'Reads 0', 'Ready', '0'],
+        ['B calls Lock and waits while A writes 1.', 'Writes 1', 'Waiting', '1'],
+        ['A unlocks. B acquires the lock and reads 1.', 'Done', 'Reads 1', '1'],
+        ['B writes 2 and releases the lock.', 'Done', 'Writes 2', '2'],
+      ],
+    },
+    {
+      label: 'Without a mutex',
+      steps: [
+        ['A reads 0.', 'Reads 0', 'Ready', '0'],
+        ['B reads the same value before A writes.', 'Has 0', 'Reads 0', '0'],
+        ['A writes 1.', 'Writes 1', 'Has 0', '1'],
+        ['B also writes 1. This interleaving loses one increment.', 'Done', 'Writes 1', '1'],
+      ],
+    },
+  ]}
+/>

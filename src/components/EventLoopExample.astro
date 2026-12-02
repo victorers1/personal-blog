@@ -1,0 +1,64 @@
+---
+import '../styles/code-example.css';
+---
+
+<event-loop-example class="not-prose" data-pagefind-ignore>
+  <figure class="code-example">
+    <figcaption>Snippet output</figcaption>
+    <button type="button" hidden>
+      Run snippet
+    </button>
+    <div aria-label="Messages in execution order" role="log">
+      <ol></ol>
+    </div>
+    <noscript>
+      The order is Script starts, Script ends, Promise callback, then Timer
+      callback.
+    </noscript>
+  </figure>
+</event-loop-example>
+
+<script>
+  import { runEventLoopExample } from '../lib/event-loop-example';
+
+  class EventLoopExample extends HTMLElement {
+    connectedCallback() {
+      const run = this.querySelector('button')!;
+      const output = this.querySelector('ol')!;
+
+      run.onclick = async () => {
+        if (run.getAttribute('aria-disabled') === 'true') return;
+        run.setAttribute('aria-disabled', 'true');
+        output.replaceChildren();
+        try {
+          await runEventLoopExample((message) => {
+            const line = document.createElement('li');
+            line.textContent = message;
+            output.append(line);
+          });
+        } finally {
+          run.removeAttribute('aria-disabled');
+        }
+      };
+      run.hidden = false;
+    }
+  }
+
+  if (!customElements.get('event-loop-example'))
+    customElements.define('event-loop-example', EventLoopExample);
+</script>
+
+<style>
+  event-loop-example {
+    display: block;
+  }
+
+  ol:not(:empty) {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.65rem;
+    padding-inline-start: 1.5rem;
+    list-style: decimal;
+    font-family: var(--font-mono, monospace);
+  }
+</style>

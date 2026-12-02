@@ -1,0 +1,180 @@
+---
+import '../styles/code-example.css';
+
+interface Props {
+  title: string;
+  columns: string[];
+  scenarioLabel?: string;
+  scenarios: {
+    label: string;
+    steps: [description: string, ...values: string[]][];
+  }[];
+}
+
+const { title, columns, scenarioLabel, scenarios } = Astro.props;
+---
+
+<code-trace class="not-prose" data-pagefind-ignore>
+  <figure class="code-example">
+    <figcaption>{title}</figcaption>
+    <div class="trace-controls" data-trace-controls hidden>
+      {scenarios.length > 1 && (
+        <label>
+          {scenarioLabel}
+          <select>
+            {scenarios.map(({ label }, index) => (
+              <option value={index}>{label}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div class="trace-buttons">
+        <button type="button" data-trace-previous>
+          Previous
+        </button>
+        <button type="button" data-trace-next>
+          Next
+        </button>
+      </div>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      {scenarios.map(({ steps }, scenarioIndex) => (
+        <div data-trace-scenario hidden={scenarioIndex !== 0}>
+          {steps.map(([description, ...values], stepIndex) => (
+            <div data-trace-step hidden={stepIndex !== 0}>
+              <p class="trace-description">
+                <span>
+                  Step {stepIndex + 1} of {steps.length}.
+                </span>{' '}
+                {description}
+              </p>
+              <dl class="trace-values">
+                {columns.map((column, index) => (
+                  <div>
+                    <dt>{column}</dt>
+                    <dd>
+                      <code>{values[index]}</code>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </figure>
+</code-trace>
+
+<script>
+  class CodeTrace extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>(
+        '[data-trace-controls]',
+      )!;
+      const select = controls.querySelector('select');
+      const previous = controls.querySelector<HTMLButtonElement>(
+        '[data-trace-previous]',
+      )!;
+      const next =
+        controls.querySelector<HTMLButtonElement>('[data-trace-next]')!;
+      const scenarios = [
+        ...this.querySelectorAll<HTMLElement>('[data-trace-scenario]'),
+      ];
+      const stepsByScenario = scenarios.map((scenario) => [
+        ...scenario.querySelectorAll<HTMLElement>('[data-trace-step]'),
+      ]);
+      let step = 0;
+
+      const update = () => {
+        const active = Number(select?.value ?? 0);
+        scenarios.forEach((scenario, index) => {
+          scenario.hidden = index !== active;
+        });
+        const steps = stepsByScenario[active];
+        steps.forEach((panel, index) => {
+          panel.hidden = index !== step;
+        });
+        previous.setAttribute('aria-disabled', String(step === 0));
+        next.setAttribute('aria-disabled', String(step === steps.length - 1));
+      };
+
+      if (select) {
+        select.onchange = () => {
+          step = 0;
+          update();
+        };
+      }
+      previous.onclick = () => {
+        if (previous.getAttribute('aria-disabled') === 'true') return;
+        step--;
+        update();
+      };
+      next.onclick = () => {
+        if (next.getAttribute('aria-disabled') === 'true') return;
+        step++;
+        update();
+      };
+      update();
+      controls.hidden = false;
+    }
+  }
+
+  if (!customElements.get('code-trace'))
+    customElements.define('code-trace', CodeTrace);
+</script>
+
+<style>
+  code-trace {
+    display: block;
+  }
+
+  .trace-controls,
+  .trace-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem;
+  }
+
+  .trace-controls {
+    justify-content: space-between;
+  }
+
+  label {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+  }
+
+  .trace-description {
+    margin-block: 1rem 0.6rem;
+    min-height: 2.75em;
+  }
+
+  .trace-description span {
+    color: var(--muted);
+  }
+
+  .trace-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+    gap: 0.5rem;
+  }
+
+  .trace-values div {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: var(--hover);
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+</style>
