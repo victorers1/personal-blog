@@ -22,6 +22,7 @@ The goal is more transparency: helping people understand how their representativ
 - Each topic explains what changes, lists how deputies and senators voted, and shows the arguments of both sides.
 - In "Você vota" ("You vote"), you answer 10 questions already decided on the floor and see who voted most like you.
 - You can follow politicians and compare the votes of up to three of them.
+- The "Acessibilidade" ("Accessibility") button offers larger text, high contrast and a light mode for slow connections. A dictionary explains the terms used in Congress in plain words.
 
 ![A topic page showing how each house voted](/images/projects/voto-a-vista-assunto.jpg)
 

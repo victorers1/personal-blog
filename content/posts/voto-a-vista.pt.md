@@ -22,6 +22,7 @@ O objetivo é dar mais transparência: ajudar as pessoas a entender como seus re
 - Cada assunto explica o que muda, mostra como deputados e senadores votaram e apresenta os argumentos dos dois lados.
 - Em "Você vota", você responde a 10 perguntas que já foram votadas no plenário e vê quem votou mais parecido com você.
 - Dá para seguir políticos e comparar o voto de até três deles.
+- O botão "Acessibilidade" oferece letra maior, alto contraste e um modo leve para internet fraca. Um dicionário explica os termos do Congresso em palavras simples.
 
 ![Página de um assunto mostrando como cada casa votou](/images/projects/voto-a-vista-assunto.jpg)
 
